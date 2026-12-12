@@ -1,0 +1,25 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build RISC-V",
+            "type": "shell",
+            "command": "mkdir -p build && source ~/riscv/env_riscv.sh && $CC -march=rv32im -mabi=ilp32 -g -O0 -nostdlib -Wl,--no-warn-rwx-segments -T linker/linker.ld startup/startup.s src/main.c -o build/main.elf",
+            "options": {
+                "shell": {
+                    "executable": "/bin/bash",
+                    "args": [
+                        "-c"
+                    ]
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        }
+    ]
+}

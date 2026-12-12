@@ -1,0 +1,35 @@
+Problem Statement
+An embedded system processes sensor data stored in an array. It performs arithmetic operations, conditional checks, and memory read/write operations to calculate the number of samples exceeding a specified threshold and generate a processed output array.
+Develop a C program to implement this application and use QEMU to investigate how the generated RISC-V instructions interact with processor pipelining.
+Assignment Tasks
+1.
+Compile the program for RISC-V RV32IM and execute it using QEMU.
+2.
+Generate and examine RISC-V assembly instructions. Identify arithmetic, branch, load and store instructions.
+3.
+Data hazards: Identify RAW dependencies and explain forwarding and pipeline stalls.
+4.
+Control hazards: Analyze conditional branches and explain branch taken/not-taken behavior, branch prediction and pipeline flushing.
+5.
+Structural hazards: Explain possible conflicts between instruction fetch and data memory access in a processor with shared memory.
+6.
+Draw a five-stage pipeline timing diagram (IF, ID, EX, MEM, WB) and identify potential stalls.
+7.
+Compile using -O0 and -O2 and compare instruction sequences and compiler optimizations.
+8.
+Suggest code modifications to improve instruction-level parallelism and reduce unnecessary dependencies.
+Submission Requirements
+•
+C source code and QEMU execution output.
+•
+Generated RISC-V assembly.
+•
+Identification of data, control and structural hazards.
+•
+Five-stage pipeline timing diagram.
+•
+Comparison of optimized and non-optimized assembly.
+•
+Observations and conclusions.
+Expected Learning Outcome
+Understand how a C application translates into RISC-V instructions and analyze how data dependencies, branching, memory operations, and compiler optimizations influence processor pipeline performance.

@@ -1,0 +1,155 @@
+
+build/main.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+80000000 <_start>:
+.section .text
+.globl _start
+
+_start:
+    la sp, _stack_top
+80000000:	00001117          	auipc	sp,0x1
+80000004:	1b010113          	addi	sp,sp,432 # 800011b0 <_stack_top>
+    call main
+80000008:	118000ef          	jal	80000120 <main>
+
+8000000c <hang>:
+
+hang:
+    j hang
+8000000c:	0000006f          	j	8000000c <hang>
+
+80000010 <ProcessSensorSamples>:
+/* Process each sensor sample: apply arithmetic scaling and threshold check */
+__attribute__((noinline))
+static void ProcessSensorSamples(volatile const int32_t *inputArr,
+                                 volatile int32_t *outputArr,
+                                 int32_t count,
+                                 int32_t threshold)
+80000010:	fc010113          	addi	sp,sp,-64
+80000014:	02112e23          	sw	ra,60(sp)
+80000018:	02812c23          	sw	s0,56(sp)
+8000001c:	04010413          	addi	s0,sp,64
+80000020:	fca42623          	sw	a0,-52(s0)
+80000024:	fcb42423          	sw	a1,-56(s0)
+80000028:	fcc42223          	sw	a2,-60(s0)
+8000002c:	fcd42023          	sw	a3,-64(s0)
+{
+    /* Initialize local accumulators */
+80000030:	fe042623          	sw	zero,-20(s0)
+    int32_t localExceed = 0;
+80000034:	fe042423          	sw	zero,-24(s0)
+    int32_t localSum = 0;
+
+    /* Iterate through all sensor samples */
+80000038:	fe042223          	sw	zero,-28(s0)
+8000003c:	0ac0006f          	j	800000e8 <ProcessSensorSamples+0xd8>
+    for (int32_t i = 0; i < count; i++)
+    {
+        /* Read sample and apply linear scaling */
+80000040:	fe442783          	lw	a5,-28(s0)
+80000044:	00279793          	slli	a5,a5,0x2
+80000048:	fcc42703          	lw	a4,-52(s0)
+8000004c:	00f707b3          	add	a5,a4,a5
+80000050:	0007a783          	lw	a5,0(a5)
+80000054:	fef42023          	sw	a5,-32(s0)
+        int32_t rawVal = inputArr[i];
+80000058:	fe042783          	lw	a5,-32(s0)
+8000005c:	00578793          	addi	a5,a5,5
+80000060:	00179793          	slli	a5,a5,0x1
+80000064:	fcf42e23          	sw	a5,-36(s0)
+        int32_t scaledVal = (rawVal * GAIN_FACTOR) + OFFSET_VALUE; // Arithmetic operations
+
+        /* Check threshold and store processed output */
+80000068:	fe042703          	lw	a4,-32(s0)
+8000006c:	fc042783          	lw	a5,-64(s0)
+80000070:	02e7da63          	bge	a5,a4,800000a4 <ProcessSensorSamples+0x94>
+        if (rawVal > threshold)
+        {
+80000074:	fec42783          	lw	a5,-20(s0)
+80000078:	00178793          	addi	a5,a5,1
+8000007c:	fef42623          	sw	a5,-20(s0)
+            localExceed++;
+80000080:	fe442783          	lw	a5,-28(s0)
+80000084:	00279793          	slli	a5,a5,0x2
+80000088:	fc842703          	lw	a4,-56(s0)
+8000008c:	00f707b3          	add	a5,a4,a5
+80000090:	fdc42683          	lw	a3,-36(s0)
+80000094:	fc042703          	lw	a4,-64(s0)
+80000098:	40e68733          	sub	a4,a3,a4
+8000009c:	00e7a023          	sw	a4,0(a5)
+800000a0:	01c0006f          	j	800000bc <ProcessSensorSamples+0xac>
+            outputArr[i] = scaledVal - threshold; // Store adjusted excess value
+        }
+        else
+        {
+800000a4:	fe442783          	lw	a5,-28(s0)
+800000a8:	00279793          	slli	a5,a5,0x2
+800000ac:	fc842703          	lw	a4,-56(s0)
+800000b0:	00f707b3          	add	a5,a4,a5
+800000b4:	fdc42703          	lw	a4,-36(s0)
+800000b8:	00e7a023          	sw	a4,0(a5)
+            outputArr[i] = scaledVal;
+        }
+
+        /* Accumulate processed output sum */
+800000bc:	fe442783          	lw	a5,-28(s0)
+800000c0:	00279793          	slli	a5,a5,0x2
+800000c4:	fc842703          	lw	a4,-56(s0)
+800000c8:	00f707b3          	add	a5,a4,a5
+800000cc:	0007a783          	lw	a5,0(a5)
+800000d0:	fe842703          	lw	a4,-24(s0)
+800000d4:	00f707b3          	add	a5,a4,a5
+800000d8:	fef42423          	sw	a5,-24(s0)
+    /* Iterate through all sensor samples */
+800000dc:	fe442783          	lw	a5,-28(s0)
+800000e0:	00178793          	addi	a5,a5,1
+800000e4:	fef42223          	sw	a5,-28(s0)
+800000e8:	fe442703          	lw	a4,-28(s0)
+800000ec:	fc442783          	lw	a5,-60(s0)
+800000f0:	f4f748e3          	blt	a4,a5,80000040 <ProcessSensorSamples+0x30>
+        localSum += outputArr[i];
+    }
+
+    /* Commit final counts to global variables */
+800000f4:	800007b7          	lui	a5,0x80000
+800000f8:	fec42703          	lw	a4,-20(s0)
+800000fc:	1ae7a223          	sw	a4,420(a5) # 800001a4 <exceedCount>
+    exceedCount = localExceed;
+80000100:	800007b7          	lui	a5,0x80000
+80000104:	fe842703          	lw	a4,-24(s0)
+80000108:	1ae7a423          	sw	a4,424(a5) # 800001a8 <totalProcessedSum>
+    totalProcessedSum = localSum;
+8000010c:	00000013          	nop
+80000110:	03c12083          	lw	ra,60(sp)
+80000114:	03812403          	lw	s0,56(sp)
+80000118:	04010113          	addi	sp,sp,64
+8000011c:	00008067          	ret
+
+80000120 <main>:
+}
+
+int main(void)
+80000120:	ff010113          	addi	sp,sp,-16
+80000124:	00112623          	sw	ra,12(sp)
+80000128:	00812423          	sw	s0,8(sp)
+8000012c:	01010413          	addi	s0,sp,16
+{
+80000130:	03200693          	li	a3,50
+80000134:	00800613          	li	a2,8
+80000138:	800007b7          	lui	a5,0x80000
+8000013c:	18478593          	addi	a1,a5,388 # 80000184 <processedData>
+80000140:	800007b7          	lui	a5,0x80000
+80000144:	16478513          	addi	a0,a5,356 # 80000164 <sensorData>
+80000148:	ec9ff0ef          	jal	80000010 <ProcessSensorSamples>
+    ProcessSensorSamples(sensorData, processedData, NUM_SAMPLES, SENSOR_THRESHOLD);
+
+8000014c:	00000793          	li	a5,0
+    return 0;
+80000150:	00078513          	mv	a0,a5
+80000154:	00c12083          	lw	ra,12(sp)
+80000158:	00812403          	lw	s0,8(sp)
+8000015c:	01010113          	addi	sp,sp,16
+80000160:	00008067          	ret

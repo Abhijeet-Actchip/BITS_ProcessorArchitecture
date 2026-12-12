@@ -1,0 +1,115 @@
+
+build/main.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+80000000 <_start>:
+.section .text
+.globl _start
+
+_start:
+    la sp, _stack_top
+80000000:	00001117          	auipc	sp,0x1
+80000004:	10010113          	addi	sp,sp,256 # 80001100 <_stack_top>
+    call main
+80000008:	088000ef          	jal	80000090 <main>
+
+8000000c <hang>:
+
+hang:
+    j hang
+8000000c:	0000006f          	j	8000000c <hang>
+
+80000010 <ProcessSensorSamples.constprop.0>:
+    /* Initialize local accumulators */
+    int32_t localExceed = 0;
+    int32_t localSum = 0;
+
+    /* Iterate through all sensor samples */
+    for (int32_t i = 0; i < count; i++)
+80000010:	80000737          	lui	a4,0x80000
+80000014:	0ac70713          	addi	a4,a4,172 # 800000ac <sensorData>
+80000018:	800006b7          	lui	a3,0x80000
+8000001c:	02070313          	addi	t1,a4,32
+80000020:	0cc68693          	addi	a3,a3,204 # 800000cc <processedData>
+    int32_t localSum = 0;
+80000024:	00000593          	li	a1,0
+    int32_t localExceed = 0;
+80000028:	00000813          	li	a6,0
+        /* Read sample and apply linear scaling */
+        int32_t rawVal = inputArr[i];
+        int32_t scaledVal = (rawVal * GAIN_FACTOR) + OFFSET_VALUE; // Arithmetic operations
+
+        /* Check threshold and store processed output */
+        if (rawVal > threshold)
+8000002c:	03200893          	li	a7,50
+80000030:	0200006f          	j	80000050 <ProcessSensorSamples.constprop.0+0x40>
+        {
+            localExceed++;
+            outputArr[i] = scaledVal - threshold; // Store adjusted excess value
+80000034:	00a6a023          	sw	a0,0(a3)
+        {
+            outputArr[i] = scaledVal;
+        }
+
+        /* Accumulate processed output sum */
+        localSum += outputArr[i];
+80000038:	0006a783          	lw	a5,0(a3)
+    for (int32_t i = 0; i < count; i++)
+8000003c:	00470713          	addi	a4,a4,4
+            localExceed++;
+80000040:	00180813          	addi	a6,a6,1
+    for (int32_t i = 0; i < count; i++)
+80000044:	00468693          	addi	a3,a3,4
+        localSum += outputArr[i];
+80000048:	00f585b3          	add	a1,a1,a5
+    for (int32_t i = 0; i < count; i++)
+8000004c:	02670863          	beq	a4,t1,8000007c <ProcessSensorSamples.constprop.0+0x6c>
+        int32_t rawVal = inputArr[i];
+80000050:	00072603          	lw	a2,0(a4)
+        int32_t scaledVal = (rawVal * GAIN_FACTOR) + OFFSET_VALUE; // Arithmetic operations
+80000054:	00560793          	addi	a5,a2,5
+80000058:	00179793          	slli	a5,a5,0x1
+            outputArr[i] = scaledVal - threshold; // Store adjusted excess value
+8000005c:	fce78513          	addi	a0,a5,-50
+        if (rawVal > threshold)
+80000060:	fcc8cae3          	blt	a7,a2,80000034 <ProcessSensorSamples.constprop.0+0x24>
+            outputArr[i] = scaledVal;
+80000064:	00f6a023          	sw	a5,0(a3)
+        localSum += outputArr[i];
+80000068:	0006a783          	lw	a5,0(a3)
+    for (int32_t i = 0; i < count; i++)
+8000006c:	00470713          	addi	a4,a4,4
+80000070:	00468693          	addi	a3,a3,4
+        localSum += outputArr[i];
+80000074:	00f585b3          	add	a1,a1,a5
+    for (int32_t i = 0; i < count; i++)
+80000078:	fc671ce3          	bne	a4,t1,80000050 <ProcessSensorSamples.constprop.0+0x40>
+    }
+
+    /* Commit final counts to global variables */
+    exceedCount = localExceed;
+8000007c:	800007b7          	lui	a5,0x80000
+80000080:	0f07a823          	sw	a6,240(a5) # 800000f0 <exceedCount>
+    totalProcessedSum = localSum;
+80000084:	800007b7          	lui	a5,0x80000
+80000088:	0eb7a623          	sw	a1,236(a5) # 800000ec <totalProcessedSum>
+}
+8000008c:	00008067          	ret
+
+80000090 <main>:
+
+int main(void)
+{
+80000090:	ff010113          	addi	sp,sp,-16
+80000094:	00112623          	sw	ra,12(sp)
+    ProcessSensorSamples(sensorData, processedData, NUM_SAMPLES, SENSOR_THRESHOLD);
+80000098:	f79ff0ef          	jal	80000010 <ProcessSensorSamples.constprop.0>
+
+    return 0;
+}
+8000009c:	00c12083          	lw	ra,12(sp)
+800000a0:	00000513          	li	a0,0
+800000a4:	01010113          	addi	sp,sp,16
+800000a8:	00008067          	ret
